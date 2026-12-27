@@ -54,3 +54,9 @@ ai-vuln-scanner/
 |-- Dockerfile                         # Container build for API / worker
 |-- README.md                          # Project documentation
 +-- requirements.txt                   # Python dependencies
+
+## Quick Commands
+
+- Start DB/Redis: `docker start vuln_scanner_db vuln_scanner_redis`
+- Worker: `ENABLE_ZAP_SCAN=false celery -A apps.worker.tasks.celery_app worker --loglevel=info --concurrency=2`
+- API: `uvicorn apps.api.main:app --reload --port 8000`
