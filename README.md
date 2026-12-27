@@ -1,6 +1,6 @@
 # AI Vulnerability Scanner
 
-End-to-end vulnerability scanning, secret redaction, AI-assisted patch generation, safe `git apply`, and CI gating platform built with **FastAPI**, **Celery**, **Redis**, and **PostgreSQL**.
+An end-to-end vulnerability scanning, secret redaction, AI-assisted patch generation, safe `git apply`, and CI gating platform built with **FastAPI**, **Celery**, **Redis**, and **PostgreSQL**.
 
 ## Architecture
 
@@ -11,7 +11,7 @@ Dashboard / REST API (FastAPI: /dashboard, /scans, /findings, /patches)
 Redis Broker & Result Backend
         |
         v  (run_full_scan)
-Celery Worker
+Celery Worker (concurrency configurable)
         |-- Trivy          (dependencies / filesystem / container vulns)
         |-- Gitleaks       (hardcoded secrets & tokens)
         |-- Semgrep        (SAST code patterns)
@@ -55,8 +55,5 @@ ai-vuln-scanner/
 |-- README.md                          # Project documentation
 +-- requirements.txt                   # Python dependencies
 
-## Quick Commands
 
-- Start DB/Redis: `docker start vuln_scanner_db vuln_scanner_redis`
-- Worker: `ENABLE_ZAP_SCAN=false celery -A apps.worker.tasks.celery_app worker --loglevel=info --concurrency=2`
-- API: `uvicorn apps.api.main:app --reload --port 8000`
+Key FeaturesMulti-scanner orchestration: Combines Trivy, Gitleaks, Semgrep, Checkov, and optional OWASP ZAP baseline scans into one job record.Secret redaction before AI calls: Sensitive values are masked before sending context for patch generation.Safe patch pipeline: Sanitizes markdown fences, normalizes repo-relative paths, synthesizes missing --- a/ / +++ b/ headers from finding metadata, hydrates redacted lines locally for validation, runs git apply --check (dry-run), and applies cleanly.Scan lifecycle & cleanup: Dashboard + API support queuing scans, inspecting findings, generating/applying patches, and deleting stale/failed jobs.CI/CD security gate: scripts/ci_gate.py enforces release thresholds by failing on CRITICAL or HIGH findings.Environment VariablesVariableDefault / ExamplePurposeDATABASE_URLpostgresql+psycopg2://...PostgreSQL SQLAlchemy connection stringREDIS_URLredis://localhost:6379/0Celery broker and result backendENABLE_ZAP_SCANfalseEnables/disables OWASP ZAP baseline scanZAP_TIMEOUT_SEC120Timeout guard for ZAP runsGEMINI_API_KEY(set in env)API key for AI unified diff generationLocal Setup & Runbook
